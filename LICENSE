@@ -1,0 +1,13 @@
+Miko PDF
+
+Copyright 2026 shubhu121 for Miko-specific changes.
+
+Miko-specific changes are licensed under the Apache License, Version 2.0.
+The complete terms are in LICENSES/Apache-2.0.txt.
+
+The inherited PDF library and CLI are distributed under the MIT License.
+Their original copyright and permission notice is in LICENSES/MIT.txt.
+Upstream package authors include Junfeng Liu and Emulator.
+
+The Montserrat test font has its own license in assets/fonts/OFL.txt.
+The annotation test fixture is attributed in assets/NOTICE.txt.

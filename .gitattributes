@@ -1,0 +1,9 @@
+* text=auto
+*.rs text eol=lf diff=rust
+*.toml text eol=lf diff=toml
+*.sh text eol=lf
+*.pdf binary
+*.ttf binary
+*.jpg binary
+*.jpeg binary
+*.png binary

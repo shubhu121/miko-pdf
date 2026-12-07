@@ -1,0 +1,18 @@
+[package]
+name = "miko-pdf-cli"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+repository.workspace = true
+description = "Inspect, merge, and edit PDF documents with Miko PDF."
+publish = false
+
+[[bin]]
+name = "miko-pdf"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+env_logger = "0.11"
+log = "0.4"
+miko-pdf = { path = ".." }

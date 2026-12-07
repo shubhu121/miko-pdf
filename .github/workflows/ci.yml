@@ -1,0 +1,68 @@
+name: Miko PDF CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.check == 'nightly' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [stable, beta, nightly, minimal, all-features, format, lint, cli, browsers, wasm32-wasip1, wasm32-wasip2]
+    env:
+      CHECK: ${{ matrix.check }}
+    steps:
+      - name: Check out the event commit
+        run: |
+          git init --quiet .
+          git fetch --quiet --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Run check
+        run: |
+          set -eu
+          case "$CHECK" in
+            beta|nightly) toolchain="$CHECK" ;;
+            format) toolchain=nightly ;;
+            *) toolchain=stable ;;
+          esac
+          rustup toolchain install "$toolchain" --profile minimal
+          export RUSTUP_TOOLCHAIN="$toolchain"
+          case "$CHECK" in
+            stable|beta|nightly|minimal|all-features)
+              features=()
+              if [[ "$CHECK" == minimal ]]; then features+=(--no-default-features); fi
+              if [[ "$CHECK" == all-features ]]; then features+=(--all-features); fi
+              cargo build --locked -p miko-pdf "${features[@]}"
+              cargo test --locked -p miko-pdf "${features[@]}" -- --test-threads=1 --skip performance
+              ;;
+            format)
+              rustup component add rustfmt
+              cargo fmt --all -- --check
+              ;;
+            lint)
+              rustup component add clippy
+              cargo clippy --locked -p miko-pdf --all-targets --features serde -- -D warnings
+              cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+              ;;
+            cli) cargo run --locked -p miko-pdf-cli -- info assets/example.pdf ;;
+            browsers)
+              rustup target add wasm32-unknown-unknown
+              cargo install wasm-pack --locked
+              export RUSTFLAGS='--cfg getrandom_backend="wasm_js" -C opt-level=1'
+              wasm-pack test --headless --chrome --features wasm_js
+              wasm-pack test --headless --firefox --features wasm_js
+              ;;
+            wasm32-wasip1|wasm32-wasip2)
+              rustup target add "$CHECK"
+              cargo build --locked -p miko-pdf --target "$CHECK"
+              ;;
+          esac
